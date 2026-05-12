@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: tsc-financial-transactions-app
+    ports:
+      - "3000:3000"
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    environment:
+      - PORT=3000
+      - NODE_ENV=production
+      - MONGO_URL=mongodb://mongodb:27017
+      - DB_NAME=tsc_transactions
+    restart: always
+    volumes:
+      - receipts_data:/app/receipts
+
+  mongodb:
+    image: mongo:7.0
+    container_name: tsc-financial-transactions-db
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: always
+
+volumes:
+  mongo_data:
+  receipts_data:
